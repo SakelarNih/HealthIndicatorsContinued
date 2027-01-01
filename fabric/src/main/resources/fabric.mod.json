@@ -11,9 +11,9 @@
   ],
 
   "contact": {
-    "homepage": "https://modrinth.com/mod/health-indicators",
-    "sources": "https://github.com/AdyTech99/HealthIndicators",
-    "issues": "https://github.com/AdyTech99/HealthIndicators/issues"
+    "homepage": "https://github.com/SakelarNih/HealthIndicatorsContinued",
+    "sources": "https://github.com/SakelarNih/HealthIndicatorsContinued",
+    "issues": "https://github.com/SakelarNih/HealthIndicatorsContinued/issues"
   },
 
   "custom": {
@@ -31,9 +31,9 @@
   "environment": "client",
   "entrypoints": {
     "client": [
-      "io.github.adytech99.healthindicators.fabric.HealthIndicatorsFabric"
+      "io.github.sakelarnih.healthindicators.fabric.HealthIndicatorsFabric"
     ],
-    "modmenu" : ["io.github.adytech99.healthindicators.fabric.config.ModMenuAPIImpl"]
+    "modmenu" : ["io.github.sakelarnih.healthindicators.fabric.config.ModMenuAPIImpl"]
   },
   "accessWidener": "healthindicators.accesswidener",
   "mixins": [
