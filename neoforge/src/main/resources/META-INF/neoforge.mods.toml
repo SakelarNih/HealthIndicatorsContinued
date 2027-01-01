@@ -23,7 +23,7 @@ side = "BOTH"
 [[dependencies.healthindicators]]
 modId = "minecraft"
 type = "required"
-versionRange = "[26.4,26.4.1)"
+versionRange = "[26.4.1,26.5)"
 ordering = "NONE"
 side = "BOTH"
 
