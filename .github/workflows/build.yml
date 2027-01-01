@@ -19,6 +19,17 @@ jobs:
             echo "::error::$msg"
             exit 1
           }
+      - name: Check mixin targets
+        run: |
+          jar=$(find ~/.gradle . -name '*.jar' -path '*minecraft*' | while read -r j; do
+            unzip -l "$j" 2>/dev/null | grep -c net/minecraft/client/renderer/entity/LivingEntityRenderer.class >/dev/null && { echo "$j"; break; }
+          done)
+          [ -n "$jar" ] || { echo "::error::Minecraft jar not found"; exit 1; }
+          check() { javap -p -s -cp "$jar" "$1" | grep -A1 " $2(" | grep -qF "descriptor: $3" || { echo "::error::mixin target missing: $1.$2$3"; exit 1; }; }
+          p=net/minecraft/client/renderer
+          check net.minecraft.client.renderer.entity.LivingEntityRenderer extractRenderState "(Lnet/minecraft/world/entity/LivingEntity;L$p/entity/state/LivingEntityRenderState;F)V"
+          check net.minecraft.client.renderer.entity.LivingEntityRenderer submit "(L$p/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;L$p/SubmitNodeCollector;L$p/state/level/CameraRenderState;)V"
+          check net.minecraft.world.entity.LivingEntity handleDamageEvent "(Lnet/minecraft/world/damagesource/DamageSource;)V"
       - uses: actions/upload-artifact@v4
         with:
           name: jars
