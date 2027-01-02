@@ -25,7 +25,7 @@ import org.lwjgl.glfw.GLFW;
 
 import static io.github.sakelarnih.healthindicators.HealthIndicatorsCommon.HEALTH_INDICATORS_CATEGORY;
 
-@Mod(HealthIndicatorsCommon.MOD_ID)
+@Mod(value = HealthIndicatorsCommon.MOD_ID, dist = Dist.CLIENT)
 @EventBusSubscriber(value = Dist.CLIENT, modid = HealthIndicatorsCommon.MOD_ID)
 public final class HealthIndicatorsNeoForge {
 
