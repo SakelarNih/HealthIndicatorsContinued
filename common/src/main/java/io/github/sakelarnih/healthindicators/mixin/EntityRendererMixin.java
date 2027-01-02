@@ -98,7 +98,7 @@ public abstract class EntityRendererMixin<T extends LivingEntity, S extends Livi
         int heartsYellow = Mth.ceil(healthYellow / 2.0F);
         boolean lastYellowHalf = (healthYellow & 1) == 1;
         int heartsTotal = heartsNormal + heartsYellow;
-        int heartsPerRow = ModConfig.HANDLER.instance().icons_per_row;
+        int heartsPerRow = Math.max(1, ModConfig.HANDLER.instance().icons_per_row);
         int pixelsTotal = Math.min(heartsTotal, heartsPerRow) * 8 + 1;
         float maxX = pixelsTotal / 2.0f;
         float scale = ModConfig.HANDLER.instance().size;
@@ -256,7 +256,7 @@ public abstract class EntityRendererMixin<T extends LivingEntity, S extends Livi
         int armorPoints = Mth.ceil(armor / 2.0F);
         boolean lastPointHalf = (armor & 1) == 1;
     int pointsTotal = 10;
-        int pointsPerRow = ModConfig.HANDLER.instance().icons_per_row;
+        int pointsPerRow = Math.max(1, ModConfig.HANDLER.instance().icons_per_row);
         int pixelsTotal = Math.min(pointsTotal, pointsPerRow) * 8 + 1;
         float maxX = pixelsTotal / 2.0f;
         float scale = ModConfig.HANDLER.instance().size;
