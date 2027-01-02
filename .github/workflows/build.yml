@@ -30,9 +30,20 @@ jobs:
           check net.minecraft.client.renderer.entity.LivingEntityRenderer extractRenderState "(Lnet/minecraft/world/entity/LivingEntity;L$p/entity/state/LivingEntityRenderState;F)V"
           check net.minecraft.client.renderer.entity.LivingEntityRenderer submit "(L$p/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;L$p/SubmitNodeCollector;L$p/state/level/CameraRenderState;)V"
           check net.minecraft.world.entity.LivingEntity handleDamageEvent "(Lnet/minecraft/world/damagesource/DamageSource;)V"
+      - name: Check jar contents
+        run: |
+          for m in fabric neoforge; do
+            jar=$(ls $m/build/libs/*.jar | grep -vE -- '-(slim|sources)\.jar$')
+            list=$(unzip -Z1 "$jar")
+            for e in assets/healthindicators/icon.png io/github/sakelarnih/healthindicators/HealthIndicatorsCommon.class io/github/sakelarnih/healthindicators/mixin/EntityRendererMixin.class; do
+              grep -qxF "$e" <<<"$list" || { echo "::error::$jar is missing $e"; exit 1; }
+            done
+          done
       - uses: actions/upload-artifact@v6
         with:
           name: jars
           path: |
             fabric/build/libs/*.jar
             neoforge/build/libs/*.jar
+            !**/*-slim.jar
+            !**/*-sources.jar
