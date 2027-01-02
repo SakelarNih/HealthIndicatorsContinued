@@ -3,6 +3,8 @@ loaderVersion = "[2,)"
 #issueTrackerURL = ""
 license = "LGPL v3"
 
+logoFile = "assets/healthindicators/icon.png"
+
 [[mods]]
 modId = "healthindicators"
 version = "${version}"
