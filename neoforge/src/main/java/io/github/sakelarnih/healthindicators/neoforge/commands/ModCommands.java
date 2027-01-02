@@ -14,9 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import org.jetbrains.annotations.UnknownNullability;
@@ -42,24 +40,16 @@ public class ModCommands {
                                 })))
 
                 .then(Commands.literal("indicator-type")
-                        .then(Commands.argument("indicator_type", StringArgumentType.string())
-                                .suggests((context, builder) -> {
-                                    builder.suggest("heart");
-                                    builder.suggest("number");
-                                    return builder.buildFuture();
-                                })
+                        .then(Commands.literal("heart")
                                 .executes(context -> {
-                                    HealthDisplayTypeEnum displayTypeEnum;
-                                    String type = StringArgumentType.getString(context, "indicator_type");
-                                    if ("heart".equals(type)) {
-                                        displayTypeEnum = HealthDisplayTypeEnum.HEARTS;
-                                    } else if ("number".equals(type)) {
-                                        displayTypeEnum = HealthDisplayTypeEnum.NUMBER;
-                                    } else {
-                                        ConfigUtils.sendMessage(Minecraft.getInstance().player, Component.literal("Unknown argument, please try again."));
-                                        return 1;
-                                    }
-                                    ModConfig.HANDLER.instance().indicator_type = displayTypeEnum;
+                                    ModConfig.HANDLER.instance().indicator_type = HealthDisplayTypeEnum.HEARTS;
+                                    ModConfig.HANDLER.save();
+                                    ConfigUtils.sendMessage(Minecraft.getInstance().player, Component.literal("Set display type to " + ModConfig.HANDLER.instance().indicator_type));
+                                    return 1;
+                                }))
+                        .then(Commands.literal("number")
+                                .executes(context -> {
+                                    ModConfig.HANDLER.instance().indicator_type = HealthDisplayTypeEnum.NUMBER;
                                     ModConfig.HANDLER.save();
                                     ConfigUtils.sendMessage(Minecraft.getInstance().player, Component.literal("Set display type to " + ModConfig.HANDLER.instance().indicator_type));
                                     return 1;
@@ -67,14 +57,7 @@ public class ModCommands {
 
                 .then(Commands.literal("monitor")
                         .then(Commands.argument("entity_name", StringArgumentType.string())
-                                .suggests((context, builder) -> {
-                            for(Entity entity : Minecraft.getInstance().level.entitiesForRendering()){
-                                if(entity.hasCustomName()) builder.suggest(Objects.requireNonNull(entity.getCustomName()).getString());
-                                if(entity instanceof Player) builder.suggest(Objects.requireNonNull(entity.getDisplayName()).getString());
-                            }
-                            return builder.buildFuture();
-                        })
-                        .executes(context -> {
+                                .executes(context -> {
                             assert Minecraft.getInstance().level != null;
                             if(Util.getEntityFromName(Minecraft.getInstance().level, StringArgumentType.getString(context, "entity_name")) != null) {
                                 ConfigUtils.sendMessage(Minecraft.getInstance().player, Component.literal("Now monitoring " + StringArgumentType.getString(context, "entity_name")));

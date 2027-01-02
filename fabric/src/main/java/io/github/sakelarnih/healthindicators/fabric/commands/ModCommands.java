@@ -16,9 +16,7 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 
 import java.util.Objects;
 
@@ -42,39 +40,23 @@ public class ModCommands {
                     })))
 
             .then(ClientCommands.literal("indicator-type")
-                .then(ClientCommands.argument("indicator_type", StringArgumentType.string())
-                    .suggests((context, builder) -> {
-                        builder.suggest("heart");
-                        builder.suggest("number");
-                        return builder.buildFuture();
-                    })
-                        .executes(context -> {
-                            HealthDisplayTypeEnum displayTypeEnum;
-                            if (StringArgumentType.getString(context, "indicator_type").equals("heart")) {
-                                displayTypeEnum = HealthDisplayTypeEnum.HEARTS;
-                            } else if (StringArgumentType.getString(context, "indicator_type").equals("number")) {
-                                displayTypeEnum = HealthDisplayTypeEnum.NUMBER;
-                            } else {
-                                ConfigUtils.sendMessage(context.getSource().getPlayer(), Component.literal("Unknown argument, please try again."));
-                                return 1;
-                            }
+                        .then(ClientCommands.literal("heart")
+                                .executes(context -> {
+                                    ModConfig.HANDLER.instance().indicator_type = HealthDisplayTypeEnum.HEARTS;
+                                    ModConfig.HANDLER.save();
+                                    ConfigUtils.sendMessage(context.getSource().getPlayer(), Component.literal("Set display type to " + ModConfig.HANDLER.instance().indicator_type));
+                                    return 1;
+                                }))
+                        .then(ClientCommands.literal("number")
+                                .executes(context -> {
+                                    ModConfig.HANDLER.instance().indicator_type = HealthDisplayTypeEnum.NUMBER;
+                                    ModConfig.HANDLER.save();
+                                    ConfigUtils.sendMessage(context.getSource().getPlayer(), Component.literal("Set display type to " + ModConfig.HANDLER.instance().indicator_type));
+                                    return 1;
+                                })))
 
-                            ModConfig.HANDLER.instance().indicator_type = displayTypeEnum;
-                            ModConfig.HANDLER.save();
-                            ConfigUtils.sendMessage(context.getSource().getPlayer(), Component.literal("Set display type to " + ModConfig.HANDLER.instance().indicator_type));
-                            return 1;
-                        })))
-
-
-            .then(ClientCommands.literal("monitor")
+                .then(ClientCommands.literal("monitor")
                 .then(ClientCommands.argument("entity_name", StringArgumentType.string())
-                        .suggests((context, builder) -> {
-                            for(Entity entity : context.getSource().getLevel().entitiesForRendering()){
-                                if(entity.hasCustomName()) builder.suggest(Objects.requireNonNull(entity.getCustomName()).getString());
-                                if(entity instanceof Player) builder.suggest(Objects.requireNonNull(entity.getDisplayName()).getString());
-                            }
-                            return builder.buildFuture();
-                        })
                         .executes(context -> {
                             if(Util.getEntityFromName(context.getSource().getLevel(), StringArgumentType.getString(context, "entity_name")) != null) {
                                 ConfigUtils.sendMessage(context.getSource().getPlayer(), Component.literal("Now monitoring " + StringArgumentType.getString(context, "entity_name")));
@@ -91,38 +73,6 @@ public class ModCommands {
                     return 0;
                 }))
         );
-    }
-
-    private static void IndicatorTypeCommand(CommandDispatcher<FabricClientCommandSource> fabricClientCommandSourceCommandDispatcher, CommandBuildContext commandBuildContext) {
-        fabricClientCommandSourceCommandDispatcher.register(ClientCommands.literal("healthindicators")
-                .then(ClientCommands.argument("operation", StringArgumentType.string())
-                        .suggests((context, builder) -> {
-                            builder.suggest("indicator_type");
-                            return builder.buildFuture();
-                        })
-                            .then(ClientCommands.argument("indicator_type", StringArgumentType.string())
-                                .suggests((context, builder) -> {
-                                    builder.suggest("heart");
-                                    builder.suggest("number");
-                                    return builder.buildFuture();
-                                })
-                                .executes(context -> {
-                                    HealthDisplayTypeEnum displayTypeEnum;
-                                    if(StringArgumentType.getString(context, "indicator_type").equals("heart")){
-                                        displayTypeEnum = HealthDisplayTypeEnum.HEARTS;
-                                    } else if (StringArgumentType.getString(context, "indicator_type").equals("number")) {
-                                        displayTypeEnum = HealthDisplayTypeEnum.NUMBER;
-                                    }
-                                    else {
-                                        ConfigUtils.sendMessage(context.getSource().getPlayer(), Component.literal("Unknown argument, please try again."));
-                                        return 1;
-                                    }
-
-                                    ModConfig.HANDLER.instance().indicator_type = displayTypeEnum;
-                                    ModConfig.HANDLER.save();
-                                    ConfigUtils.sendMessage(context.getSource().getPlayer(), Component.literal("Set display type to " + ModConfig.HANDLER.instance().indicator_type));
-                                    return 1;
-                                }))));
     }
 
     private static void openModMenuCommand(CommandDispatcher<FabricClientCommandSource> fabricClientCommandSourceCommandDispatcher, CommandBuildContext commandBuildContext) {
